@@ -11,3 +11,21 @@ This utilizes “Monks Active Tile Triggers” and the “Stealthy” modules.
 <b>Recommended:</b><br>
 “Item Piles” to set up caches.
 I have another support module that enables actors to roll stealth upon creation and enables a minimum viewing distance, beyond which actors will not be able to be seen by players.
+
+## Tile sizes and hint placement
+
+Version **1.0.8** corrects Foundry v14 tile-anchor coordinates in Trap Automator's hints and active-tile trigger geometry. Small, large, rectangular, rotated, and custom-anchor trap tiles use their actual footprint.
+
+**Existing traps do not need to be redrawn.** Update the module and reload the world on connected clients. The correction applies at runtime to tiles marked as traps by this module. It preserves their positions, sizes, trigger settings, selected macros, and actions. Other active tiles and Foundry v13 retain their existing trigger handling.
+
+New hints are arranged around the tile's actual center, accounting for rotation and each hint token's size. Previously created hint tokens are not repositioned, since they may have been placed manually.
+
+Use the existing manifest URL to install or update:
+
+```
+https://raw.githubusercontent.com/ryanw341/trap-automator/main/module.json
+```
+
+## Development
+
+Run `npm test` with Node 22 or newer. Tests cover tile geometry, movement crossings, existing-trap compatibility, and the hint creation workflow. GitHub Actions runs the same suite on pushes and pull requests.

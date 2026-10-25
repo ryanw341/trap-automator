@@ -19,7 +19,10 @@
  * hidden from the player.
  */
 
-class TrapAutomator {
+import { tileHintSpots } from './tile-geometry.mjs';
+import { foundryGeneration, installTrapTileGeometry } from './tile-triggers.mjs';
+
+export class TrapAutomator {
   constructor() {
     // Live state for the current creation workflow.
     this.currentData = {};
@@ -2571,17 +2574,11 @@ class TrapAutomator {
    * @param {Object} hintsByDiff Map of diff levels to hint strings
    */
   async spawnHintsAroundTile(tileDoc, hintsByDiff) {
-    const scene = canvas.scene;
-    const grid = canvas.grid.size;
-    const pad = 40;
-    // Compute tile coordinates. TileDocument has x,y,width,height in px.
-    const td = tileDoc;
-    const spots = [
-      { x: td.x + td.width / 2,      y: td.y - pad },             // top
-      { x: td.x + td.width + pad,    y: td.y + td.height / 2 },   // right
-      { x: td.x + td.width / 2,      y: td.y + td.height + pad }, // bottom
-      { x: td.x - pad,               y: td.y + td.height / 2 }    // left
-    ];
+    const scene = tileDoc.parent ?? canvas.scene;
+    const grid = scene.grid;
+    // In v14 tile x/y locate its texture anchor, usually its center. Earlier
+    // versions located the top-left instead. Rotate the four edge spots too.
+    const spots = tileHintSpots(tileDoc, foundryGeneration());
     const diffs = ['+2', '+4', '+6', '+10'];
     const createData = [];
     for (let i = 0; i < diffs.length; i++) {
@@ -2598,16 +2595,25 @@ class TrapAutomator {
         ui.notifications.warn(`Trap Automator: Actor "${actor.name}" has no prototypeToken defined.`);
         continue;
       }
-      const tokenPixelW = (proto.width ?? 1) * grid;
-      const tokenPixelH = (proto.height ?? 1) * grid;
+      const size = grid?.size ?? scene.dimensions?.size ?? 100;
+      let centerOffset = {
+        x: ((proto.width ?? 1) * (grid?.sizeX ?? size)) / 2,
+        y: ((proto.height ?? 1) * (grid?.sizeY ?? size)) / 2
+      };
+      // Ask Foundry for the token base's center when available (including hex
+      // shapes), using the tile's scene even if the GM has since switched scenes.
+      if (typeof actor.getTokenDocument === 'function') {
+        const token = await actor.getTokenDocument({ actorLink: true, x: 0, y: 0 }, { parent: scene });
+        if (typeof token.getCenterPoint === 'function') centerOffset = token.getCenterPoint({ x: 0, y: 0 });
+      }
       const spot = spots[i % spots.length];
       const data = foundry.utils.mergeObject(proto, {
         actorId: actor.id,
         actorLink: true,
         name: hintText,
         displayName: CONST.TOKEN_DISPLAY_MODES.HOVER,
-        x: Math.round(spot.x - tokenPixelW / 2),
-        y: Math.round(spot.y - tokenPixelH / 2),
+        x: Math.round(spot.x - centerOffset.x),
+        y: Math.round(spot.y - centerOffset.y),
         hidden: false
       }, { inplace: false, insertKeys: true, overwrite: true });
       delete data.actorData;
@@ -2635,6 +2641,11 @@ Hooks.once('init', () => {
 // world settings. Log how many traps and caches were loaded for debug.
 Hooks.once('ready', async () => {
   console.log('Trap Automator: ready hook fired');
+  // Runtime correction also covers traps drawn before this update. No tile
+  // migration is needed, and MATT remains responsible for executing actions.
+  if (foundryGeneration() >= 14 && !installTrapTileGeometry()) {
+    console.warn('Trap Automator: Active Tile geometry methods were unavailable; check that Monk\'s Active Tile Triggers is enabled.');
+  }
   // Load and cache the built‑in definitions as an immutable baseline. The live
   // definitions are then (re)built from this baseline plus the custom
   // definitions stored in world settings via rebuildDefinitions().
