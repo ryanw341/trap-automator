@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.9
+
+- Roll configured trap damage automatically after the player's saving throw, including rounded-down half damage on successful saves when configured.
+- Keep the player's native save prompt for advantage, disadvantage, and bonuses. No automatic HP changes.
+- Show the trap DC in a separate GM-authored, GM-only message; omit it from player chat cards and public roll target options.
+- Apply automatic resolution to existing generated trap actions without rewriting their tiles or selected macros. Add a setting to use a custom macro instead.
+- Use Monk's Active Tiles' existing player routing through a module-managed macro. Preserve unrelated actions and support legacy quoted trap arguments.
+- Add regression tests for damage, privacy, player routing, and existing-trap compatibility.
+
 ## 1.0.8
 
 - Fixed trap triggering on non-1x1 tiles in Foundry v14 by using matching anchor-aware geometry for containment and movement crossings.

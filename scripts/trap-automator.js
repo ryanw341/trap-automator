@@ -21,6 +21,7 @@
 
 import { tileHintSpots } from './tile-geometry.mjs';
 import { foundryGeneration, installTrapTileGeometry } from './tile-triggers.mjs';
+import { installTrapResolution, resolveTrapMacro } from './trap-resolution.mjs';
 
 export class TrapAutomator {
   constructor() {
@@ -30,6 +31,7 @@ export class TrapAutomator {
     // separately for traps and caches and include descriptions, default
     // saves and hint strings.
     this.definitions = { trap: {}, cache: {}, triggers: {} };
+    this.resolveTrapMacro = resolveTrapMacro;
   }
 
   /**
@@ -70,6 +72,14 @@ export class TrapAutomator {
    * survive server restarts.
    */
   static registerSettings() {
+    game.settings.register('trap-automator', 'automaticResolution', {
+      name: 'Automatic Trap Damage and Private DCs',
+      hint: 'After the triggering player rolls their save, automatically roll trap damage and whisper the DC to the GM. Applies to existing generated traps too. Turn this off to use your selected custom resolution macro instead.',
+      scope: 'world',
+      config: true,
+      type: Boolean,
+      default: true
+    });
     game.settings.register('trap-automator', 'customDefs', {
       name: 'Custom Trap Automator Definitions',
       scope: 'world',
@@ -1144,6 +1154,7 @@ export class TrapAutomator {
     const content = `<form>
       <div class="form-group">
         <label for="ta-select-macro">Select macro:</label>
+        <p>This macro is used when Automatic Trap Damage and Private DCs is turned off in module settings.</p>
         <select id="ta-select-macro" name="ta-select-macro" style="width:100%">
           ${options}
         </select>
@@ -2423,6 +2434,7 @@ export class TrapAutomator {
         action: 'runmacro',
         data: {
           macroid: macroUuid,
+          trapAutomator: true,
           args: argString,
           runasgm: 'player'
         }
@@ -2645,6 +2657,9 @@ Hooks.once('ready', async () => {
   // migration is needed, and MATT remains responsible for executing actions.
   if (foundryGeneration() >= 14 && !installTrapTileGeometry()) {
     console.warn('Trap Automator: Active Tile geometry methods were unavailable; check that Monk\'s Active Tile Triggers is enabled.');
+  }
+  if (!installTrapResolution()) {
+    console.warn('Trap Automator: Active Tile macro actions were unavailable; automatic trap rolls could not be installed.');
   }
   // Load and cache the built‑in definitions as an immutable baseline. The live
   // definitions are then (re)built from this baseline plus the custom

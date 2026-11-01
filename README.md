@@ -12,6 +12,16 @@ This utilizes “Monks Active Tile Triggers” and the “Stealthy” modules.
 “Item Piles” to set up caches.
 I have another support module that enables actors to roll stealth upon creation and enables a minimum viewing distance, beyond which actors will not be able to be seen by players.
 
+## Trap saves and damage
+
+**Automatic Trap Damage and Private DCs** is enabled by default in module settings. Existing generated trap actions use it after updating and reloading; traps do not need to be redrawn or their old macros re-imported.
+
+The triggering player still receives the system's saving-throw dialog, including advantage, disadvantage, and bonus options. After the save, the module rolls the configured damage automatically on a failure, or on a success when half damage is enabled. Half damage rounds down. The chat card shows the save, outcome, dice, and damage amount. HP is not changed automatically.
+
+The DC appears in a separate message authored by the GM and whispered only to GMs. It is omitted from the player's chat card and public save-roll target options. A GM must be connected for the GM-only DC message.
+
+The module creates a small **Trap Automator - Automatic Rolls** macro when it needs to route the save prompt to another player through Monk's Active Tiles. Existing tiles and macros are not rewritten. To use a custom resolution macro instead, turn off **Automatic Trap Damage and Private DCs**; the selected macro then controls its own rolls and visibility.
+
 ## Tile sizes and hint placement
 
 Version **1.0.8** corrects Foundry v14 tile-anchor coordinates in Trap Automator's hints and active-tile trigger geometry. Small, large, rectangular, rotated, and custom-anchor trap tiles use their actual footprint.
