@@ -276,7 +276,7 @@
       "name": "Melta Charge",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As you trigger {trigger}, a melta charge hidden in the {location} detonates,\nunleashing a concentrated lance of heat!",
+        "flavor": "A melta charge hidden in the {location} detonates, unleashing a concentrated lance of heat!",
         "fail": "You're blasted by the melta discharge, armour and flesh melting.",
         "success": "You spring aside, narrowly avoiding the worst of the melta blast."
       },
@@ -344,7 +344,7 @@
       "name": "Warp Rift",
       "defaultSave": "wis",
       "description": {
-        "flavor": "As {trigger}, reality tears open in the {location}, a miniature warp rift crackling\nwith chaotic energy!",
+        "flavor": "Reality tears open in the {location}, revealing a miniature warp rift crackling with chaotic energy!",
         "fail": "You are buffeted by warp energies and your mind reels.",
         "success": "You steel your will, resisting the warp's pull."
       },
@@ -412,7 +412,7 @@
       "name": "Shock Cables",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As {trigger} is tripped, concealed power cables whip out from the {location},\narcing crackling electricity toward you!",
+        "flavor": "Concealed power cables whip out from the {location}, arcing electricity toward you!",
         "fail": "You are struck by the full surge of electricity.",
         "success": "You dodge aside, only catching a jolt of the discharge."
       },
@@ -480,7 +480,7 @@
       "name": "Molten Pour",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As {trigger} is engaged, nozzles in the {location} open, releasing a torrent of\nmolten metal!",
+        "flavor": "Nozzles in the {location} open, releasing a torrent of molten metal!",
         "fail": "You are drenched in searing metal and severely burned.",
         "success": "You leap aside, splashed by the molten flow but avoiding the worst."
       },
@@ -548,7 +548,7 @@
       "name": "Acid Jets",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You disturb {trigger} and jets in the {location} spray a stream of corrosive acid!",
+        "flavor": "Jets in the {location} spray a stream of corrosive acid!",
         "fail": "You are bathed in burning acid and your gear begins to corrode.",
         "success": "You twist away, only catching droplets of the acid."
       },
@@ -616,7 +616,7 @@
       "name": "Spiked Impalement",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As {trigger} is tripped, spiked panels erupt from the {location}, threatening to\nimpale anyone nearby!",
+        "flavor": "Spiked panels erupt from the {location}, threatening to impale anyone nearby!",
         "fail": "You are impaled by the spikes.",
         "success": "You sidestep the surging spikes and avoid serious injury."
       },
@@ -684,7 +684,7 @@
       "name": "Cryo Blast",
       "defaultSave": "con",
       "description": {
-        "flavor": "Upon triggering {trigger}, vents in the {location} release a burst of cryogenic gas,\nfreezing everything in its path.",
+        "flavor": "Vents in the {location} release a burst of freezing cryogenic gas!",
         "fail": "You are caught in the freezing cloud and are numb with frost.",
         "success": "You shield yourself, suffering only a chilling touch."
       },
@@ -752,7 +752,7 @@
       "name": "Laser Grid",
       "defaultSave": "dex",
       "description": {
-        "flavor": "Breaking the {trigger} completes a circuit and activates a criss\u2011cross of\nlas\u2011beams projected from the {location}.",
+        "flavor": "Concealed emitters project a crisscross of las-beams from the {location}!",
         "fail": "You are sliced and burned by the intersecting laser beams.",
         "success": "You dodge through the gaps, avoiding most of the searing light."
       },
@@ -820,7 +820,7 @@
       "name": "Chain Sweep",
       "defaultSave": "dex",
       "description": {
-        "flavor": "When {trigger} is tripped, a brutal chainedge sweeps from the {location} in a\ndeadly arc.",
+        "flavor": "A brutal chain blade sweeps from the {location} in a deadly arc!",
         "fail": "You are struck by the chainedge and torn by its roaring teeth.",
         "success": "You duck just in time as the chainedge whirs past."
       },
@@ -888,7 +888,7 @@
       "name": "Electro Mauler",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As {trigger} completes, heavy servo\u2011arms lunge out from the {location},\ncrackling with electricity and poised to pummel intruders!",
+        "flavor": "Heavy servo-arms lunge out from the {location}, crackling with electricity and poised to pummel intruders!",
         "fail": "You are struck by the electrified mauler arms, suffering grievous blows.",
         "success": "You dodge the pounding arms, catching only a glancing jolt."
       },
@@ -956,7 +956,7 @@
       "name": "Neural Shocker",
       "defaultSave": "con",
       "description": {
-        "flavor": "You activate {trigger} and hidden emitters in the {location} fire needles of\npsychoactive energy that assault your nervous system!",
+        "flavor": "Hidden emitters in the {location} fire needles of psychoactive energy toward you!",
         "fail": "Your nerves convulse as the neuroshock overwhelms you.",
         "success": "You grit your teeth and resist most of the neural assault, taking minor effects."
       },
@@ -1024,7 +1024,7 @@
       "name": "Krak Bomb",
       "defaultSave": "dex",
       "description": {
-        "flavor": "The {trigger} activates a hidden krak charge embedded in the {location}, which\ndetonates with a devastating blast!",
+        "flavor": "A hidden krak charge embedded in the {location} detonates with a devastating blast!",
         "fail": "You are caught in the full force of the blast, taking the brunt of the explosion.",
         "success": "You dive away as the krak bomb detonates, only partially caught by the blast."
       },
@@ -1092,7 +1092,7 @@
       "name": "Gauss Flayer Trap",
       "defaultSave": "dex",
       "description": {
-        "flavor": "When {trigger} is activated, a hidden gauss flayer array in the {location} fires\nemerald beams that strip matter from your body!",
+        "flavor": "A hidden gauss flayer array in the {location} fires emerald beams of disintegrating energy toward you!",
         "fail": "The gauss beams rake across you, dissolving flesh and armor.",
         "success": "You narrowly avoid the full force of the gauss beams, suffering only grazing\ndisintegration."
       },
@@ -1160,7 +1160,7 @@
       "name": "Radiation Leak",
       "defaultSave": "con",
       "description": {
-        "flavor": "When {trigger} is activated, hidden emitters in the {location} vent streams of\nradioactive particles!",
+        "flavor": "Hidden emitters in the {location} vent streams of radioactive particles!",
         "fail": "You are bathed in crackling radiation, feeling your skin burn and bones ache.",
         "success": "You shield yourself just in time, taking only minor radiation exposure."
       },
@@ -1228,7 +1228,7 @@
       "name": "Gravity Inverter",
       "defaultSave": "str",
       "description": {
-        "flavor": "As {trigger} completes, a gravitic inverter in the {location} flips local gravity,\nhurling everything toward the ceiling!",
+        "flavor": "A gravitic inverter in the {location} flips local gravity, pulling everything toward the ceiling!",
         "fail": "You are violently lifted and slammed into the ceiling, taking serious bruises.",
         "success": "You manage to cling to something, mitigating the worst of the gravity\ninversion."
       },
@@ -1296,7 +1296,7 @@
       "name": "Explosive Barrel",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As {trigger} is disturbed, what appears to be a mundane barrel in the {location}\ndetonates violently!",
+        "flavor": "What appears to be a mundane barrel detonates violently!",
         "fail": "You are caught in the full blast of the exploding barrel, taking severe burns and\nshrapnel.",
         "success": "You dive away just in time, avoiding the worst of the explosion but still taking\nsome damage."
       },
@@ -1365,7 +1365,7 @@
       "category": "space elves",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As you trigger {trigger}, hidden barbed whips lash out from the {location},\ndelivering excruciating pain!",
+        "flavor": "Hidden barbed whips lash out from the {location}, their cruel hooks snapping toward you!",
         "fail": "You are shredded by barbed lashes and your nerves alight in agony.",
         "success": "You manage to avoid most of the lashes, feeling only stinging cuts."
       },
@@ -1433,7 +1433,7 @@
       "category": "greenskins",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As you trigger {trigger}, a crude device swings jagged scrap blades from the\n{location}, roaring with savage glee!",
+        "flavor": "A crude mechanism roars as jagged scrap blades swing out from the {location}!",
         "fail": "You are hacked by rusty blades and pelted with shrapnel.",
         "success": "You duck under the swinging choppas, suffering only a glancing cut."
       },
@@ -1501,7 +1501,7 @@
       "category": "imperial",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As you step on {trigger}, the {location} gives way and you plunge onto rows of\npoisoned stakes!",
+        "flavor": "The ground gives way beneath you, exposing rows of poisoned stakes!",
         "fail": "You're impaled on cruel spikes and their toxins burn your blood.",
         "success": "You catch yourself before falling fully, suffering only scratches."
       },
@@ -1569,7 +1569,7 @@
       "category": "misc",
       "defaultSave": "str",
       "description": {
-        "flavor": "When {trigger} is tripped, a massive spiked weight swings down from the\n{location}, seeking to grind bones and skulls.",
+        "flavor": "A massive spiked weight swings out from the {location}, threatening to crush anyone in its path!",
         "fail": "You are struck by the crushing weight, bones crunching under the spikes.",
         "success": "You brace yourself and deflect enough to avoid the worst injury."
       },
@@ -1637,7 +1637,7 @@
       "category": "cyborgs",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As you trigger {trigger}, a hidden nest bursts open and a swarm of tiny metallic\nconstructs pours from the {location}!",
+        "flavor": "A hidden nest bursts open and a swarm of tiny metallic constructs pours from the {location}!",
         "fail": "You are engulfed by the swarm; sharp mandibles and metallic limbs tear at your\nflesh.",
         "success": "You manage to fend off most of the constructs, suffering only superficial cuts."
       },
@@ -1705,7 +1705,7 @@
       "category": "imperial",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As you trigger {trigger}, a servo\u2011driven mechanism swings down from the\n{location}, threatening to slice you in two!",
+        "flavor": "A servo-driven blade swings out from the {location}, threatening to slice you in two!",
         "fail": "The heavy edge finds its mark, cutting through armour and flesh.",
         "success": "You duck just in time, feeling the rush of air as the edge passes."
       },
@@ -1773,7 +1773,7 @@
       "category": "imperial",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As you disturb {trigger}, a motorised chain sweeps out from the {location},\nwhirring viciously!",
+        "flavor": "A motorised chain sweeps out from the {location}, whirring viciously!",
         "fail": "The chain tears into you with brutal efficiency.",
         "success": "You twist away, the spinning links just missing you."
       },
@@ -1841,7 +1841,7 @@
       "category": "imperial",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As {trigger} completes, concealed ports in the {location} open and unleash a hail\nof high\u2011velocity rounds.",
+        "flavor": "Concealed ports in the {location} open and unleash a hail of high-velocity rounds!",
         "fail": "You are peppered by a barrage of projectiles.",
         "success": "You dive for cover, only grazed by a few shots."
       },
@@ -1909,7 +1909,7 @@
       "category": "space elves",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As you trigger {trigger}, a nearly invisible filament whips out from the {location},\nready to shear through whatever it contacts!",
+        "flavor": "A nearly invisible filament whips out from the {location}, ready to shear through whatever it contacts!",
         "fail": "The thread slices deep, leaving brutal wounds.",
         "success": "You narrowly avoid the filament, feeling a whisper of air as it passes."
       },
@@ -1977,7 +1977,7 @@
       "category": "space elves",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As {trigger} completes, hidden apertures in the {location} release a storm of razor\ndiscs!",
+        "flavor": "Hidden apertures in the {location} release a storm of razor discs!",
         "fail": "You are peppered with small projectiles that slice through armour.",
         "success": "You twist aside, only a few of the discs graze you."
       },
@@ -2045,7 +2045,7 @@
       "category": "greenskins",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As you disturb {trigger}, a disguised container in the {location} detonates with a\ntremendous blast!",
+        "flavor": "A disguised container detonates with a tremendous blast!",
         "fail": "The explosion catches you squarely, tearing and burning.",
         "success": "You throw yourself aside, avoiding the brunt of the blast."
       },
@@ -2113,7 +2113,7 @@
       "category": "greenskins",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As you disturb {trigger}, a massive weighted blade swings down from the\n{location}, cleaving through the air!",
+        "flavor": "A massive weighted blade swings out from the {location}, cleaving through the air!",
         "fail": "The heavy blade slams into you, cleaving deep.",
         "success": "You leap back just in time as the blade sweeps past."
       },
@@ -2181,7 +2181,7 @@
       "category": "greenskins",
       "defaultSave": "dex",
       "description": {
-        "flavor": "When {trigger} is activated, a cluster of spinning blades erupts from the\n{location}, whirling like a deadly fan!",
+        "flavor": "A cluster of spinning blades erupts from the {location}, whirling like a deadly fan!",
         "fail": "The whirling blades carve deep wounds.",
         "success": "You duck and weave, only grazed by the whirling edges."
       },
@@ -2249,7 +2249,7 @@
       "category": "cyborgs",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As you disturb {trigger}, a concealed emitter in the {location} unleashes a\ngreenish arc of energy that strips matter away!",
+        "flavor": "A concealed emitter in the {location} unleashes a greenish arc of energy that strips matter away!",
         "fail": "You are bathed in searing energy, your flesh seared and armour failing.",
         "success": "You dive aside, only the fringe of the beam striking you."
       },
@@ -2317,7 +2317,7 @@
       "category": "cyborgs",
       "defaultSave": "wis",
       "description": {
-        "flavor": "When {trigger} is disturbed, a hidden core in the {location} tears space open,\nunleashing a swirling vortex!",
+        "flavor": "A hidden core in the {location} tears space open, unleashing a swirling vortex!",
         "fail": "The rift pulls at your mind and body, threatening to tear you apart.",
         "success": "You resist the pull, escaping the worst of its effects."
       },
@@ -2385,7 +2385,7 @@
       "category": "cyborgs",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As you activate {trigger}, a cluster of razor\u2011edged tendrils lashes out from\nthe {location}!",
+        "flavor": "A cluster of razor-edged tendrils lashes out from the {location}!",
         "fail": "The tendrils tear into you, stripping away armour and flesh.",
         "success": "You twist aside, avoiding the worst of the slicing strands."
       },
@@ -2453,7 +2453,7 @@
       "category": "misc",
       "defaultSave": "con",
       "description": {
-        "flavor": "As you disturb {trigger}, concealed pods in the {location} rupture and release a\ncloud of choking spores!",
+        "flavor": "Concealed pods in the {location} rupture and release a cloud of choking spores!",
         "fail": "You inhale deeply, the spores burning your lungs and eyes.",
         "success": "You cover your face and manage to inhale only a few spores."
       },
@@ -2521,7 +2521,7 @@
       "category": "misc",
       "defaultSave": "con",
       "description": {
-        "flavor": "When {trigger} is activated, hidden jets in the {location} spray a stream of\ncorrosive fluid!",
+        "flavor": "Hidden jets in the {location} spray a stream of corrosive fluid!",
         "fail": "The burning liquid splashes over you, searing skin and armour.",
         "success": "You dodge aside, avoiding the worst of the spray."
       },
@@ -2589,7 +2589,7 @@
       "category": "misc",
       "defaultSave": "dex",
       "description": {
-        "flavor": "As {trigger} is disturbed, barbed tendrils whip out from the {location}, flailing\nwildly!",
+        "flavor": "Barbed tendrils whip out from the {location}, flailing wildly!",
         "fail": "The tendrils wrap around you, tearing and slicing.",
         "success": "You jerk back, only grazed by the barbs."
       },
@@ -2657,7 +2657,7 @@
       "category": "natural",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You {trigger}{location} and hear a creak as a large tree begins to fall towards\nyou!",
+        "flavor": "You hear a creak as a large tree begins to fall toward you!",
         "fail": "You are crushed beneath the falling wood.",
         "success": "You roll clear of the collapsing tree, feeling branches brush past."
       },
@@ -2725,7 +2725,7 @@
       "category": "natural",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You {trigger}{location} and the ground shifts violently beneath you!",
+        "flavor": "The ground shifts violently beneath you!",
         "fail": "You lose your footing and are swallowed by the unstable earth.",
         "success": "You scramble to solid ground as the earth collapses beneath you."
       },
@@ -2793,7 +2793,7 @@
       "category": "natural",
       "defaultSave": "str",
       "description": {
-        "flavor": "You {trigger}{location} and feel a rumble as an avalanche begins crashing towards\nyou!",
+        "flavor": "You feel a rumble as an avalanche begins crashing toward you!",
         "fail": "You are buried under tons of debris and snow.",
         "success": "You manage to dodge, but debris bruises you as it rushes past."
       },
@@ -2861,7 +2861,7 @@
       "category": "natural",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You {trigger}{location} and the surface gives way into a yawning pit!",
+        "flavor": "The ground gives way into a yawning pit!",
         "fail": "You plunge into the sinkhole, battered by the fall.",
         "success": "You leap back in time, though you scrape yourself on the edge."
       },
@@ -2929,7 +2929,7 @@
       "category": "natural",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You {trigger}{location} and stones begin to tumble from above!",
+        "flavor": "Stones begin to tumble from above!",
         "fail": "You are struck by the falling rocks.",
         "success": "You dodge most of the stones, though some debris grazes you."
       },
@@ -2997,7 +2997,7 @@
       "category": "natural",
       "defaultSave": "str",
       "description": {
-        "flavor": "You {trigger}{location} and hear a wet roar as a wall of mud rushes towards you!",
+        "flavor": "You hear a wet roar as a wall of mud rushes toward you!",
         "fail": "You are swept up and dragged by the mudslide.",
         "success": "You scramble to higher ground, but mud still clings to you."
       },
@@ -3065,7 +3065,7 @@
       "category": "natural",
       "defaultSave": "str",
       "description": {
-        "flavor": "You {trigger}{location} and feel the ground liquefy beneath you!",
+        "flavor": "You feel the ground liquefy beneath you!",
         "fail": "You sink rapidly into the sucking sand.",
         "success": "You lunge for firmer ground, but the sand clings to your boots."
       },
@@ -3133,7 +3133,7 @@
       "category": "natural",
       "defaultSave": "str",
       "description": {
-        "flavor": "You {trigger}{location} and a sudden torrent of water bursts forth!",
+        "flavor": "A sudden torrent of water bursts forth!",
         "fail": "You are swept away by the surge of water.",
         "success": "You brace yourself, but the flood still knocks you about."
       },
@@ -3201,7 +3201,7 @@
       "category": "natural",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You {trigger}{location} and hear a cracking as the roof begins to collapse!",
+        "flavor": "You hear cracking overhead as the roof begins to collapse!",
         "fail": "Rocks crash down upon you.",
         "success": "You dive out of the way as stones rain down, but dust still chokes you."
       },
@@ -3269,7 +3269,7 @@
       "category": "natural",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You {trigger}{location} and a cascade of rocks tumbles down!",
+        "flavor": "A cascade of rocks tumbles down!",
         "fail": "You are battered by the falling stones.",
         "success": "You shield yourself, but stones bruise you."
       },
@@ -3337,7 +3337,7 @@
       "category": "natural",
       "defaultSave": "str",
       "description": {
-        "flavor": "You {trigger}{location} and sink into a quagmire of sticky mud!",
+        "flavor": "Sticky mud shifts beneath you, threatening to pull you into a quagmire!",
         "fail": "You are pulled deeper into the sucking mire.",
         "success": "You haul yourself free, but mud clings to you."
       },
@@ -3405,7 +3405,7 @@
       "category": "natural",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You {trigger}{location} and the ground shudders violently!",
+        "flavor": "The ground shudders violently!",
         "fail": "You lose your balance and are thrown to the ground.",
         "success": "You steady yourself, but the shaking knocks you about."
       },
@@ -3473,7 +3473,7 @@
       "category": "natural",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You {trigger}{location} and lightning flashes from the sky!",
+        "flavor": "Lightning flashes from the sky!",
         "fail": "You are struck by the bolt and jolted violently.",
         "success": "You leap aside, but the charge sings through you."
       },
@@ -3541,7 +3541,7 @@
       "category": "natural",
       "defaultSave": "con",
       "description": {
-        "flavor": "You {trigger}{location} and a swarm of stinging insects erupts!",
+        "flavor": "A swarm of stinging insects erupts!",
         "fail": "You are overwhelmed by bites and stings.",
         "success": "You swat away many of the insects, but a few get through."
       },
@@ -3609,7 +3609,7 @@
       "category": "natural",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You {trigger}{location} and barbed vines whip around your legs!",
+        "flavor": "Barbed vines whip toward your legs!",
         "fail": "You are entangled and cut by the thorns.",
         "success": "You leap clear, but some thorns snag your clothing."
       },
@@ -3677,7 +3677,7 @@
       "category": "natural",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You {trigger}{location} and hear a deafening rumble as a mass of earth and stone\ncascades toward you!",
+        "flavor": "You hear a deafening rumble as a mass of earth and stone cascades toward you!",
         "fail": "You are swept up by the sliding debris and slammed into the ground.",
         "success": "You spring away from the tumbling rubble, avoiding the worst of it."
       },
@@ -3745,7 +3745,7 @@
       "category": "natural",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You {trigger}{location} and hear a loud crack as a heavy branch snaps and\nplummets from above!",
+        "flavor": "You hear a loud crack as a heavy branch snaps and plummets from above!",
         "fail": "You are struck by the falling branch and knocked to the ground.",
         "success": "You dive aside just in time, only being grazed by splinters."
       },
@@ -3813,7 +3813,7 @@
       "category": "natural",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You {trigger}{location} and sparks ignite the dry brush, sending flames racing\ntoward you!",
+        "flavor": "Sparks ignite the dry brush, sending flames racing toward you!",
         "fail": "Flames engulf you, burning and scorching your body.",
         "success": "You quickly retreat, suffering only minor burns."
       },
@@ -3881,7 +3881,7 @@
       "category": "natural",
       "defaultSave": "dex",
       "description": {
-        "flavor": "You {trigger}{location} and disturb a nest of serpents, causing them to strike!",
+        "flavor": "Serpents rear from a hidden nest and strike toward you!",
         "fail": "You are bitten repeatedly by the agitated snakes.",
         "success": "You leap away, avoiding most of the snapping serpents."
       },
@@ -3949,7 +3949,7 @@
       "category": "natural",
       "defaultSave": "con",
       "description": {
-        "flavor": "You {trigger}{location} and a scalding jet of water erupts, drenching everything\nnearby!",
+        "flavor": "A scalding jet of water erupts, spraying the surrounding area!",
         "fail": "You are blasted by boiling water and suffer severe burns.",
         "success": "You dive clear, escaping most of the scalding spray."
       },
@@ -4017,7 +4017,7 @@
       "category": "natural",
       "defaultSave": "con",
       "description": {
-        "flavor": "You {trigger}{location} and disturb a cluster of fungi, releasing a thick cloud of\nspores!",
+        "flavor": "A cluster of fungi ruptures, releasing a thick cloud of spores!",
         "fail": "You inhale the choking spores and are overwhelmed, suffering ill effects.",
         "success": "You cover your face and avoid the worst of the spore cloud."
       },
@@ -4085,7 +4085,7 @@
       "category": "space elves",
       "defaultSave": "con",
       "description": {
-        "flavor": "You {trigger}{location} and the surface splits open, revealing a rack of cruel\nneedles that slam into you!",
+        "flavor": "The {location} splits open, revealing a rack of cruel needles that thrusts toward you!",
         "fail": "You are impaled by cruel barbs, taking horrific wounds.",
         "success": "You pull away, suffering shallow pricks."
       },
@@ -4153,7 +4153,7 @@
       "category": "space elves",
       "defaultSave": "wis",
       "description": {
-        "flavor": "You {trigger}{location} and a shimmering cage of agony snaps into place, searing\nyour mind!",
+        "flavor": "A shimmering cage of agony snaps into place, radiating waves of psychic torment!",
         "fail": "Your psyche is wracked with excruciating pain.",
         "success": "You resist most of the torment, though pain lingers."
       },
@@ -4221,7 +4221,7 @@
       "category": "space elves",
       "defaultSave": "wis",
       "description": {
-        "flavor": "You {trigger}{location} and a cold, oppressive energy descends upon you, seeking\nto siphon your very soul!",
+        "flavor": "A cold, oppressive energy descends upon you, seeking to siphon your very soul!",
         "fail": "Your essence is leeched away, leaving you drained and hollow.",
         "success": "You resist the worst of the pull, though your spirit falters."
       },
@@ -4289,7 +4289,7 @@
       "category": "space elves",
       "defaultSave": "con",
       "description": {
-        "flavor": "You {trigger}{location} and dozens of needle-like spikes erupt, seeking to pierce\nand poison!",
+        "flavor": "Dozens of needle-like spikes erupt, seeking to pierce and poison!",
         "fail": "The spikes puncture deep, injecting searing agony into your veins.",
         "success": "You avoid the worst of the spikes, suffering only shallow punctures."
       },
@@ -4358,7 +4358,7 @@
       "defaultSave": "con",
       "defaultDC": 10,
       "description": {
-        "flavor": "As {trigger} is disturbed, a bloated spore-sac in the {location} bursts, flooding the air with caustic spores!",
+        "flavor": "A bloated spore-sac in the {location} bursts, flooding the air with caustic spores!",
         "fail": "You breathe in a lungful of burning spores.",
         "success": "You clamp your mouth shut and stagger clear of the cloud."
       },
@@ -4427,7 +4427,7 @@
       "defaultSave": "dex",
       "defaultDC": 10,
       "description": {
-        "flavor": "As {trigger} is tripped, the {location} splits open and a writhing mass of gnashing worm-forms pours out!",
+        "flavor": "The {location} splits open and a writhing mass of gnashing worm-forms pours out!",
         "fail": "Chittering forms swarm over you, biting deep.",
         "success": "You kick free before the swarm can fasten on."
       },
@@ -4496,7 +4496,7 @@
       "defaultSave": "dex",
       "defaultDC": 10,
       "description": {
-        "flavor": "You {trigger}{location} and a membrane gives way, spilling a pool of digestive bile across the ground!",
+        "flavor": "A membrane gives way, spilling a pool of digestive bile across the ground!",
         "fail": "The bile sears through cloth and skin alike.",
         "success": "You leap back as the caustic slop spreads."
       },
@@ -4565,7 +4565,7 @@
       "defaultSave": "con",
       "defaultDC": 10,
       "description": {
-        "flavor": "When {trigger} is disturbed, a swollen gland in the {location} ruptures and sprays a stream of venom!",
+        "flavor": "A swollen gland in the {location} ruptures and sprays a stream of venom!",
         "fail": "The venom burns where it strikes and your limbs go numb.",
         "success": "You twist aside, catching only a spatter."
       },
@@ -4634,7 +4634,7 @@
       "defaultSave": "str",
       "defaultDC": 10,
       "description": {
-        "flavor": "As you trigger {trigger}, living tendrils erupt from the {location} and coil around you!",
+        "flavor": "Living tendrils erupt from the {location} and reach toward you!",
         "fail": "The tendrils cinch tight, crushing the breath from you.",
         "success": "You tear free of the grasping coils."
       },
@@ -4703,7 +4703,7 @@
       "defaultSave": "dex",
       "defaultDC": 10,
       "description": {
-        "flavor": "As {trigger} is tripped, barbed spurs of chitin erupt from the {location}!",
+        "flavor": "Barbed spurs of chitin erupt from the {location}!",
         "fail": "Jagged chitin punches through and rakes you.",
         "success": "You throw yourself clear of the erupting spurs."
       },
@@ -4772,7 +4772,7 @@
       "defaultSave": "con",
       "defaultDC": 10,
       "description": {
-        "flavor": "You {trigger}{location} and a fleshy cyst splits, releasing a cloud of burrowing parasites!",
+        "flavor": "A fleshy cyst splits, releasing a cloud of burrowing parasites!",
         "fail": "Tiny parasites burrow under your skin.",
         "success": "You brush the squirming things off before they take hold."
       },
@@ -4840,7 +4840,7 @@
     "ammo cache": {
       "name": "Ammo Cache",
       "description": {
-        "flavor": "A hidden compartment in the {location} holds crates of ammunition and power\ncells.",
+        "flavor": "A hidden compartment in the {location} holds crates of ammunition and power cells.",
         "found": "You uncover a stash of ammo and charge packs.",
         "empty": "The cache is empty; someone has already taken the ammunition."
       },
@@ -4906,7 +4906,7 @@
     "medicae supplies": {
       "name": "Medicae Supplies",
       "description": {
-        "flavor": "A concealed compartment in the {location} holds medicae supplies and stimm\ninjectors.",
+        "flavor": "A concealed compartment in the {location} holds medicae supplies and stimm injectors.",
         "found": "You retrieve a supply of medicae bandages, stimm packs, and other medical\ngear.",
         "empty": "The medicae cache has been raided, leaving nothing behind."
       },
@@ -4972,7 +4972,7 @@
     "archeotech relic": {
       "name": "Archeotech Relic",
       "description": {
-        "flavor": "Within a concealed chamber in the {location} lies a piece of ancient archeotech,\npulsing with a faint light.",
+        "flavor": "Within a concealed chamber in the {location} lies a piece of ancient archeotech, pulsing with a faint light.",
         "found": "You uncover an intriguing piece of archeotech and feel its power.",
         "empty": "The chamber has been plundered; the archeotech is gone."
       },
@@ -5038,7 +5038,7 @@
     "xenos artifact": {
       "name": "Xenos Artifact",
       "description": {
-        "flavor": "Hidden within the {location} is a xenos artifact, its design utterly alien to the\nImperium.",
+        "flavor": "Hidden within the {location} is a xenos artifact, its design utterly alien to the Imperium.",
         "found": "You retrieve a bizarre xenos artifact, its purpose unknown.",
         "empty": "The hidden space is empty, the xenos artifact gone."
       },
@@ -5104,7 +5104,7 @@
     "imperial tithe": {
       "name": "Imperial Tithe",
       "description": {
-        "flavor": "A concealed strongbox in the {location} contains imperial tithes and scrip owed to\nthe Administratum.",
+        "flavor": "A concealed strongbox in the {location} contains imperial tithes and scrip owed to the Administratum.",
         "found": "You recover a trove of imperial scrip and tithes.",
         "empty": "The strongbox is empty \u2013 someone already claimed the tithe."
       },
@@ -5170,7 +5170,7 @@
     "fuel cell depot": {
       "name": "Fuel Cell Depot",
       "description": {
-        "flavor": "A hidden hatch in the {location} opens, revealing a cache of sealed fuel cells and\npromethium canisters.",
+        "flavor": "A hidden hatch in the {location} conceals a cache of sealed fuel cells and promethium canisters.",
         "found": "You recover a number of fuel cells and promethium canisters suitable for\npowering weapons, vehicles or equipment.",
         "empty": "The compartment is empty, its fuel stores long depleted."
       },
@@ -5236,7 +5236,7 @@
     "data-slate archive": {
       "name": "Data-slate Archive",
       "description": {
-        "flavor": "Secret compartments in the {location} slide open, revealing shelves of data-slates\nand cogitator chips.",
+        "flavor": "Secret compartments in the {location} hold shelves of data-slates and cogitator chips.",
         "found": "You uncover a trove of information stored on data-slates and\nchips\u2014valuable to the right buyer or to the Imperium.",
         "empty": "The archive is empty\u2014someone has already claimed the knowledge\nwithin."
       },
@@ -5302,7 +5302,7 @@
     "servo skull storage": {
       "name": "Servo Skull Storage",
       "description": {
-        "flavor": "A concealed compartment in the {location} opens to reveal a set of dormant\nservo-skulls hanging from charging docks.",
+        "flavor": "A concealed compartment in the {location} holds a set of dormant servo-skulls hanging from charging docks.",
         "found": "You retrieve several servo-skulls, each with different functions\u2014surveillance,\nmedicae or repair units.",
         "empty": "The dock is empty\u2014someone has already taken the servo-skulls."
       },
@@ -5368,7 +5368,7 @@
     "rogue trader cache": {
       "name": "Rogue Trader Cache",
       "description": {
-        "flavor": "A secret panel in the {location} releases to reveal an eclectic collection of rare\ntrade goods and contraband.",
+        "flavor": "A secret panel in the {location} conceals an eclectic collection of rare trade goods and contraband.",
         "found": "You uncover a stash of rare goods: xenos curios, exotic spices, and unmarked\ncred-credits.",
         "empty": "The cache is empty\u2014looted by some other adventurer or sanctioned by the\nauthorities."
       },
@@ -5434,7 +5434,7 @@
     "cogitator core": {
       "name": "Cogitator Core",
       "description": {
-        "flavor": "As you examine the {location}, a recessed panel slides aside to reveal a humming\ncogitator core with data ports and interface runes.",
+        "flavor": "A recessed panel in the {location} conceals a humming cogitator core with data ports and interface runes.",
         "found": "You access a miniature cogitator containing valuable data and perhaps an\noperative logic engine.",
         "empty": "The core housing is empty\u2014its contents salvaged or relocated long ago."
       },
@@ -5500,7 +5500,7 @@
     "armoury locker": {
       "name": "Armoury Locker",
       "description": {
-        "flavor": "A disguised hatch in the {location} unlocks, revealing a rack of weapons and spare\nammunition.",
+        "flavor": "A disguised hatch in the {location} conceals a rack of weapons and spare ammunition.",
         "found": "You obtain various weapons and ammunition suited to your party\u2019s\nneeds.",
         "empty": "The locker is empty, stripped of its arsenal."
       },
@@ -5632,7 +5632,7 @@
     "buried stash": {
       "name": "Buried Stash",
       "description": {
-        "flavor": "The {location} hides a stash of items buried beneath the surface.",
+        "flavor": "A covered recess in the {location} conceals a stash of items.",
         "found": "You dig out a collection of supplies and trinkets.",
         "empty": "The ground shows signs of previous digging, but nothing remains."
       },
@@ -5764,7 +5764,7 @@
     "lost satchel": {
       "name": "Lost Satchel",
       "description": {
-        "flavor": "A weathered satchel tucked into the {location} holds assorted items.",
+        "flavor": "A weathered satchel tucked into a recess in the {location} holds assorted items.",
         "found": "You retrieve the satchel and find useful goods within.",
         "empty": "The satchel is empty or its contents have rotted away."
       },
@@ -5896,7 +5896,7 @@
     "hidden path": {
       "name": "Hidden Path",
       "description": {
-        "flavor": "A concealed section of the {location} swings aside, revealing an accessway to a hidden path.",
+        "flavor": "A concealed section of the {location} hides an accessway to a hidden path.",
         "found": "You slip through into the passage beyond.",
         "empty": "The way beyond has caved in and leads nowhere."
       },

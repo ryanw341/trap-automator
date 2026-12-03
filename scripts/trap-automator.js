@@ -14,14 +14,18 @@
  *
  * The trap and cache definitions are loaded from a JSON file packaged with
  * the module and may be extended via a world setting. The flavour text for
- * traps is normalised to the pattern "You <trigger> <location phrase>.
- * <description>" so that all traps read consistently. Saving throw DCs are
+ * traps is composed as "You <trigger>. <description>" with the selected
+ * location substituted into the description. Saving throw DCs are
  * hidden from the player.
  */
 
 import { tileHintSpots } from './tile-geometry.mjs';
 import { foundryGeneration, installTrapTileGeometry } from './tile-triggers.mjs';
 import { installTrapResolution, resolveTrapMacro } from './trap-resolution.mjs';
+import { composeFlavor, formatDescription } from './trap-flavor.mjs';
+import { installTrapLifecycle, normalizeTrapOptions } from './trap-lifecycle.mjs';
+import { installTrapAnimations } from './trap-animation.mjs';
+import { installTrapCustomMacroCompletion } from './trap-custom-macro.mjs';
 
 export class TrapAutomator {
   constructor() {
@@ -115,7 +119,7 @@ export class TrapAutomator {
    * @returns {Application} The dialog instance, not yet rendered
    */
   static makeDialog(spec) {
-    const { title, content, buttons = {}, default: defaultButton, onClose } = spec;
+    const { title, content, buttons = {}, default: defaultButton, onClose, keepOpenOnFailure = false } = spec;
     const attachClose = dlg => TrapAutomator.onDialogClose(dlg, onClose);
     const DialogV2 = foundry?.applications?.api?.DialogV2;
     if (!DialogV2) {
@@ -130,13 +134,181 @@ export class TrapAutomator {
       action,
       label: cfg.label ?? action,
       default: action === defaultButton,
-      callback: (event, button, dialog) => {
+      callback: async (event, button, dialog) => {
         if (typeof cfg.callback !== 'function') return;
         const root = dialog?.element ?? button?.form ?? null;
-        return cfg.callback(root ? $(root) : $());
+        const result = await cfg.callback(root ? $(root) : $());
+        if (keepOpenOnFailure && result !== false) await dialog.close();
+        return result;
       }
     }));
-    return attachClose(new DialogV2({ window: { title }, content, buttons: btns }));
+    return attachClose(new DialogV2({ window: { title }, content, buttons: btns,
+      ...(keepOpenOnFailure ? { form: { closeOnSubmit: false } } : {}) }));
+  }
+
+  /** Fields shared by new-trap creation and an existing tile's Trap options. */
+  static trapOptionFields(options = {}) {
+    const src = String(options.animation?.src ?? '').replace(/[&<>"']/g, character =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+    const duration = Number(options.animation?.duration ?? 3);
+    const maxTriggers = Number(options.maxTriggers ?? 0);
+    return `<fieldset>
+      <legend>Animation and trigger limit</legend>
+      <div class="form-group">
+        <label for="ta-animation-src">Animation file or URL (optional):</label>
+        <div class="form-fields">
+          <input id="ta-animation-src" name="ta-animation-src" type="text" value="${src}" placeholder="path/to/animation.webm" />
+          <button type="button" data-ta-animation-browse title="Browse animation" aria-label="Browse animation"><i class="fas fa-file-import"></i></button>
+        </div>
+        <p class="hint">WebM or MP4. Plays over the trap before the save prompt, for players who can currently see its location. Leave blank for no animation.</p>
+      </div>
+      <div class="form-group">
+        <label for="ta-animation-duration">Animation duration (seconds):</label>
+        <input id="ta-animation-duration" name="ta-animation-duration" type="number" min="0.1" max="30" step="0.1" value="${Number.isFinite(duration) ? duration : 3}" />
+      </div>
+      <div class="form-group">
+        <label for="ta-max-triggers">Delete after this many triggers:</label>
+        <input id="ta-max-triggers" name="ta-max-triggers" type="number" min="0" step="1" value="${Number.isSafeInteger(maxTriggers) && maxTriggers >= 0 ? maxTriggers : 0}" />
+        <p class="hint">0 = unlimited. 1 = a single-use trap. After the final activation, removes this trap and the hint tokens linked to it.</p>
+      </div>
+    </fieldset>`;
+  }
+
+  static readTrapOptions(html) {
+    return normalizeTrapOptions({
+      animation: {
+        src: String(html.find('[name="ta-animation-src"]').val() ?? '').trim(),
+        duration: Number(html.find('[name="ta-animation-duration"]').val())
+      },
+      maxTriggers: Number(html.find('[name="ta-max-triggers"]').val())
+    });
+  }
+
+  /** Bind to this dialog's own DOM, so several open trap forms stay independent. */
+  static bindAnimationPicker(dialog) {
+    const bind = html => {
+      const root = html?.querySelector ? html : html?.[0];
+      const button = root?.querySelector('[data-ta-animation-browse]');
+      const field = root?.querySelector('[name="ta-animation-src"]');
+      if (!button || !field || button.dataset.taBound) return;
+      button.dataset.taBound = 'true';
+      button.addEventListener('click', async event => {
+        event.preventDefault();
+        try {
+          const Picker = globalThis.foundry?.applications?.apps?.FilePicker?.implementation
+            ?? globalThis.FilePicker?.implementation ?? globalThis.FilePicker;
+          if (!Picker) throw new Error('The file browser is unavailable. Paste an animation path or URL instead.');
+          const picker = new Picker({ type: 'video', current: field.value, field,
+            callback: value => { field.value = value; } });
+          await picker.browse();
+        } catch (error) {
+          ui.notifications.error(`Trap Automator: ${error.message ?? error}`);
+        }
+      });
+    };
+    if (typeof dialog.addEventListener === 'function') {
+      dialog.addEventListener('render', () => bind(dialog.element));
+    } else {
+      const handler = (app, html) => { if (app === dialog) bind(html); };
+      Hooks.on('renderDialog', handler);
+      TrapAutomator.onDialogClose(dialog, () => Hooks.off('renderDialog', handler));
+    }
+    return dialog;
+  }
+
+  /** The normal Tile configuration gains a GM-only entry point for placed traps. */
+  installTileOptionsButton() {
+    if (this._tileOptionsInstalled) return;
+    this._tileOptionsInstalled = true;
+    Hooks.on('renderTileConfig', (app, html) => {
+      const tile = app.document ?? app.object?.document ?? app.object;
+      if (!game.user.isGM || tile?.flags?.['trap-automator']?.trapData?.type !== 'trap') return;
+      const root = html?.querySelector ? html : html?.[0];
+      if (!root || root.querySelector('[data-ta-tile-options]')) return;
+      const footer = root.querySelector('footer.form-footer, footer.sheet-footer, .sheet-footer');
+      const container = footer ?? root.querySelector('form') ?? root;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.taTileOptions = 'true';
+      button.innerHTML = '<i class="fas fa-burst"></i> Trap options';
+      button.addEventListener('click', event => {
+        event.preventDefault();
+        this.openTileOptionsDialog(tile);
+      });
+      container.append(button);
+    });
+  }
+
+  openTileOptionsDialog(tile) {
+    if (!game.user.isGM || tile?.flags?.['trap-automator']?.trapData?.type !== 'trap') return;
+    const flags = tile.flags['trap-automator'];
+    const count = Math.max(0, Number(flags.triggerCount) || 0);
+    const tileUuid = tile.uuid ?? `Scene.${tile.parent?.id}.Tile.${tile.id}`;
+    const hasLinkedHints = Array.from(tile.parent?.tokens?.values?.() ?? tile.parent?.tokens ?? []).some(token =>
+      token.flags?.['trap-automator']?.parentTileUuid === tileUuid);
+    const content = `<p>Triggered ${count} time${count === 1 ? '' : 's'}. The limit is the total allowed activations, including these uses.</p>
+      ${TrapAutomator.trapOptionFields(flags.options)}
+      <div class="form-group">
+        <label><input type="checkbox" name="ta-reset-count" /> Reset trigger count and reactivate this trap</label>
+        <p class="hint">Starts this tile's usage count at zero. Leave unchecked to preserve its current count and active state.</p>
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" name="ta-link-hints" /> Link currently selected hint tokens to this trap</label>
+        <p class="hint">For older traps, select their hint tokens on the scene before opening this dialog. Only tokens belonging to the Hint +2, Hint +4, Hint +6 or Hint +10 actors can be linked. Selected hints will be deleted with this trap when its limit is reached.</p>
+      </div>
+      ${hasLinkedHints ? '' : '<p class="hint">No linked hints were found. Use the checkbox above to link this trap\'s old hints, or remove them manually.</p>'}`;
+    const dialog = TrapAutomator.makeDialog({
+      title: 'Trap options', content, keepOpenOnFailure: true,
+      buttons: {
+        save: { label: 'Save', callback: async html => {
+          try {
+            const options = TrapAutomator.readTrapOptions(html);
+            const reset = !!html.find('[name="ta-reset-count"]')[0]?.checked;
+            // Re-read the live count, since another player may have triggered it
+            // while this options dialog was open.
+            const currentCount = reset ? 0 : Math.max(0, Number(tile.flags['trap-automator'].triggerCount) || 0);
+            if (options.maxTriggers > 0 && options.maxTriggers <= currentCount) {
+              ui.notifications.warn('Choose a higher limit, use 0 for unlimited, or select Reset trigger count.');
+              return false;
+            }
+            const update = { 'flags.trap-automator.options': options };
+            if (reset) {
+              update['flags.trap-automator.triggerCount'] = 0;
+              update['flags.monks-active-tiles.active'] = true;
+            }
+            if (html.find('[name="ta-link-hints"]')[0]?.checked) {
+              const selected = globalThis.canvas?.tokens?.controlled ?? [];
+              if (globalThis.canvas?.scene?.id !== tile.parent?.id) {
+                throw new Error('View this trap\'s scene before linking its hint tokens.');
+              }
+              if (!selected.length) throw new Error('Select this trap\'s hint tokens before linking them.');
+              // Validate the entire selection before writing any links. A token
+              // named like a hint is insufficient; its actor must be a hint.
+              const hintUpdates = selected.map(placeable => {
+                const token = placeable.document ?? placeable;
+                if (!token.id || token.parent?.id !== tile.parent?.id
+                  || !/^Hint \+(2|4|6|10)$/.test(token.actor?.name ?? '')) {
+                  throw new Error('Select only Hint +2, Hint +4, Hint +6 or Hint +10 tokens from this trap\'s scene.');
+                }
+                const parentTileUuid = token.flags?.['trap-automator']?.parentTileUuid;
+                if (parentTileUuid != null && parentTileUuid !== tileUuid) {
+                  throw new Error('A selected hint is already linked to another trap. Deselect it before saving.');
+                }
+                return { _id: token.id, 'flags.trap-automator.parentTileUuid': tileUuid };
+              });
+              await tile.parent.updateEmbeddedDocuments('Token', hintUpdates);
+            }
+            await tile.update(update);
+            ui.notifications.info('Trap options saved.');
+          } catch (error) {
+            ui.notifications.error(`Trap Automator: ${error.message ?? error}`);
+            return false;
+          }
+        } },
+        cancel: { label: 'Cancel', callback: () => true }
+      }, default: 'save'
+    });
+    TrapAutomator.bindAnimationPicker(dialog).render(true);
   }
 
   /**
@@ -197,7 +369,7 @@ export class TrapAutomator {
   /**
    * Initialise default trigger lists for each primary category. This method
    * populates the definitions.triggers object with sensible phrases that
-   * fit into the flavour pattern "You <trigger> <location>". If custom
+   * fit into the flavour pattern "You <trigger>.". If custom
    * triggers already exist for a category they are left untouched. For
    * subcategories defined in customDefs.categories with a primary
    * reference, triggers from the parent category are copied over so
@@ -518,49 +690,13 @@ export class TrapAutomator {
   }
 
   /**
-   * Clean a trap description's flavour text by removing references to the
-   * trigger or location placeholders. Built‑in definitions often include
-   * strings such as "You {trigger}{location} and …" or "As you trigger
-   * {trigger}, …" which would duplicate the trigger and location when the
-   * narrative is composed. This helper strips those patterns and any
-   * leftover placeholder tokens, normalises whitespace and capitalises the
-   * resulting description. It also removes simple prepositions (in/on/from
-   * the) that become orphaned once the location placeholder is removed.
+   * Render the hazard description using the current location. Legacy trigger
+   * introductions are removed, while ordinary subjects and prepositions remain.
    * @param {string} flavor The raw flavour string from a definition
    * @returns {string} A cleaned description with no placeholder markers
    */
   cleanFlavorText(flavor) {
-    if (!flavor || typeof flavor !== 'string') return '';
-    let s = flavor.trim();
-    // Remove leading clauses such as "As you trigger {trigger}," or
-    // "As you {trigger}," that describe the trigger action. These
-    // introductory phrases vary in wording, so use a few regex patterns.
-    s = s.replace(/^As you trigger \{trigger\},\s*/i, '');
-    s = s.replace(/^As you \{trigger\},\s*/i, '');
-    s = s.replace(/^As you [^,]*?,\s*/i, '');
-    s = s.replace(/^When you trigger \{trigger\},\s*/i, '');
-    s = s.replace(/^When \{trigger\}[^,]*?,\s*/i, '');
-    // Remove patterns like "You {trigger}{location} and …" or "You {trigger}
-    // and …" which would duplicate the trigger text.
-    s = s.replace(/^You\s*\{trigger\}\s*\{location\}\s*and\s*/i, '');
-    s = s.replace(/^You\s*\{trigger\}\s*and\s*/i, '');
-    s = s.replace(/^You\s*\{trigger\}\s*\{location\}\s*/i, '');
-    // Remove remaining placeholder markers
-    s = s.replace(/\{trigger\}/gi, '').replace(/\{location\}/gi, '');
-    // Remove orphaned prepositional phrases that refer to the location
-    // e.g. "in the " or "on the " that remain after {location} removal.
-    s = s.replace(/\s+(in|on|from)\s+the\s*,?/gi, ' ');
-    // Compress consecutive whitespace to a single space
-    s = s.replace(/\s+/g, ' ');
-    // Remove leading "You " if still present
-    if (/^You\s+/i.test(s)) s = s.replace(/^You\s+/i, '');
-    // Trim any leading/trailing punctuation and whitespace
-    s = s.trim().replace(/^[,\.\s]+/, '').replace(/[\s,]+$/, '');
-    // Capitalise first letter for readability
-    if (s.length > 0) {
-      s = s.charAt(0).toUpperCase() + s.slice(1);
-    }
-    return s;
+    return formatDescription(flavor, this.currentData);
   }
 
   /**
@@ -936,6 +1072,7 @@ export class TrapAutomator {
       <div class="form-group">
         <label for="ta-add-trap-desc">Trap Description:</label>
         <textarea id="ta-add-trap-desc" name="ta-add-trap-desc" rows="2"></textarea>
+        <p class="hint">Describe the hazard in a complete sentence. The trigger action is added separately. Use {location} for the selected surface, for example: Blades swing out from the {location}!</p>
       </div>
       <div class="form-group">
         <label for="ta-add-trap-fail">Failure Text:</label>
@@ -1865,6 +2002,7 @@ export class TrapAutomator {
       <div class="form-group">
         <label for="ta-edit-trap-desc2">Description:</label>
         <textarea id="ta-edit-trap-desc2" rows="2">${(def.description && def.description.flavor) || ''}</textarea>
+        <p class="hint">Describe the hazard in a complete sentence. The trigger action is added separately. Use {location} for the selected surface, for example: Blades swing out from the {location}!</p>
       </div>
       <div class="form-group">
         <label for="ta-edit-trap-fail2">Failure Text:</label>
@@ -2323,14 +2461,22 @@ export class TrapAutomator {
         <label for="ta-effect">Additional effect (optional):</label>
         <input id="ta-effect" name="ta-effect" type="text" />
       </div>
+      ${TrapAutomator.trapOptionFields(this.currentData.options)}
     </form>`;
-    TrapAutomator.makeDialog({
+    const dialog = TrapAutomator.makeDialog({
       title: 'Trap Details',
       content,
+      keepOpenOnFailure: true,
       buttons: {
         create: {
           label: 'Continue',
           callback: html => {
+            try {
+              this.currentData.options = TrapAutomator.readTrapOptions(html);
+            } catch (error) {
+              ui.notifications.error(`Trap Automator: ${error.message ?? error}`);
+              return false;
+            }
             this.currentData.dc = Number(html.find('#ta-dc').val());
             this.currentData.saveType = html.find('#ta-save-type').val();
             this.currentData.damage = html.find('#ta-damage').val().trim();
@@ -2346,7 +2492,8 @@ export class TrapAutomator {
         }
       },
       default: 'create'
-    }).render(true);
+    });
+    TrapAutomator.bindAnimationPicker(dialog).render(true);
   }
 
   /**
@@ -2421,6 +2568,7 @@ export class TrapAutomator {
     // Monk's Active Tile trigger; caches never run a macro.
     const flags = { 'trap-automator': { trapData } };
     if (trapData.type === 'trap') {
+      flags['trap-automator'].options = normalizeTrapOptions(this.currentData.options ?? {});
       // Prepare the macro trigger for Monk's Active Tile Triggers. Use the
       // macro UUID chosen by the GM via settings, falling back to the default
       // value. Wrap the JSON argument in quotes to prevent splitting on
@@ -2483,35 +2631,7 @@ export class TrapAutomator {
       name: def.name || key,
       type
     };
-    // Normalise flavour text using the definition's description template.
-    if (def.description && def.description.flavor) {
-      // Clean the base description by stripping placeholder markers and
-      // removing leading clauses that reference the trigger or location.
-      let descPart = this.cleanFlavorText(def.description.flavor);
-      // If the cleaned description begins with a sensory verb (e.g. "hear",
-      // "feel", "sense", etc.), prepend "You " so the sentence reads
-      // naturally. Without this, messages like "Hear a deafening rumble…"
-      // would lack a subject when appended after the trigger and location.
-      const sensoryVerbs = ['hear', 'feel', 'sense', 'see', 'notice', 'spot', 'detect', 'smell', 'taste', 'observe', 'perceive', 'catch'];
-      const firstWord = descPart.split(/\s+/)[0]?.toLowerCase() || '';
-      if (sensoryVerbs.includes(firstWord)) {
-        descPart = `You ${descPart}`;
-      }
-      // Map location keys to phrases. Omit phrase for "other".
-      const locMap = { floor: 'on the floor', wall: 'on the wall', ceiling: 'on the ceiling', other: '' };
-      const locPhrase = locMap[location] || '';
-      let flavour;
-      if (trigger) {
-        // Compose the final narrative: You <trigger> <location phrase>. <clean description>
-        const prefix = `You ${trigger}${locPhrase ? ' ' + locPhrase : ''}.`;
-        flavour = `${prefix} ${descPart}`.trim();
-      } else {
-        flavour = `${descPart}`.trim();
-      }
-      result.flavor = flavour;
-    } else {
-      result.flavor = '';
-    }
+    result.flavor = composeFlavor({ flavor: def.description?.flavor, trigger, location, type });
     if (type === 'trap') {
       result.saveType = (this.currentData.saveType || def.defaultSave || 'dex').toLowerCase();
       // Record the actual DC used for rolls. Store it both as a hidden
@@ -2626,7 +2746,12 @@ export class TrapAutomator {
         displayName: CONST.TOKEN_DISPLAY_MODES.HOVER,
         x: Math.round(spot.x - centerOffset.x),
         y: Math.round(spot.y - centerOffset.y),
-        hidden: false
+        hidden: false,
+        flags: {
+          'trap-automator': {
+            parentTileUuid: tileDoc.uuid ?? `Scene.${scene.id}.Tile.${tileDoc.id}`
+          }
+        }
       }, { inplace: false, insertKeys: true, overwrite: true });
       delete data.actorData;
       delete data._id;
@@ -2653,6 +2778,10 @@ Hooks.once('init', () => {
 // world settings. Log how many traps and caches were loaded for debug.
 Hooks.once('ready', async () => {
   console.log('Trap Automator: ready hook fired');
+  installTrapAnimations();
+  installTrapLifecycle();
+  installTrapCustomMacroCompletion();
+  game.trapAutomator.installTileOptionsButton();
   // Runtime correction also covers traps drawn before this update. No tile
   // migration is needed, and MATT remains responsible for executing actions.
   if (foundryGeneration() >= 14 && !installTrapTileGeometry()) {

@@ -12,7 +12,39 @@ This utilizes “Monks Active Tile Triggers” and the “Stealthy” modules.
 “Item Piles” to set up caches.
 I have another support module that enables actors to roll stealth upon creation and enables a minimum viewing distance, beyond which actors will not be able to be seen by players.
 
+## Trap animations and trigger limits
+
+In **Trap Details**, optionally browse for a WebM/MP4 file or paste a direct HTTPS video link. The animation covers the tile's footprint and plays for players in the same scene who currently have sight of its location. Hidden trap tiles can still play an effect; explored fog alone does not count as sight. The GM can also see the effect.
+
+Playback is muted. **Animation duration** defaults to 3 seconds and can be set from 0.1 to 30 seconds; a shorter video ends naturally. The save prompt opens after viewing clients finish. A failed video or disconnected client produces a GM warning and the save continues after a bounded wait. External hosts must allow browser video playback and cross-origin access. No animation assets are bundled.
+
+**Delete after this many triggers** accepts:
+
+- **0:** unlimited activations, no automatic deletion.
+- **1:** a single-use trap, such as a mine.
+- **2 or more:** delete after that total number of activations.
+
+An activation counts even if the player cancels their save. On the final use, the trap disables immediately to prevent another activation, then its tile and linked hint tokens are removed after resolution. The underlying hint actors are preserved. If the player disconnects before completing the save, cleanup occurs after a 10-minute fallback wait. A connected GM is required for these options.
+
+Keep the GM's client open until resolution finishes. If that GM reloads or disconnects mid-resolution, an exhausted trap can remain disabled and need manual removal. Custom script macros are tracked until their returned promise finishes, so they should await any dialogs they open. Chat macros or macros that cannot report completion use the fallback timeout with a GM warning.
+
+### Existing traps
+
+Open the trap's **Tile Configuration**, then **Trap options**. You can set its animation and limit without redrawing it. The dialog shows its recorded activation count; **Reset trigger count and reactivate this trap** explicitly starts over. Uses from before enabling these options were not recorded.
+
+New hints are automatically linked to their trap. Older hints have no reliable ownership record, so select that trap's hint tokens on the scene before opening Trap options, check **Link currently selected hint tokens to this trap**, and save. Only tokens using the Hint +2, +4, +6 or +10 actors can be linked. Hints already linked to another trap cannot be taken over. Unlinked hints must be removed manually.
+
 ## Trap saves and damage
+
+### Trap descriptions
+
+The trigger action and hazard are separate sentences: **"You step on a pressure plate. A crude mechanism roars as jagged scrap blades swing out from the wall!"**
+
+Write a complete hazard description without a trigger introduction. Use `{location}` where the hazard emerges or is concealed; the module substitutes `floor`, `wall`, or `ceiling`. Choosing **Other** substitutes `surface`. Descriptions without a location placeholder remain valid, for example "Lightning flashes from the sky!" Common older `{trigger}` introductions in custom definitions are still recognized.
+
+This changes newly created traps and caches. Already placed tiles keep their saved descriptions, since older data does not identify the original preset and location reliably. Custom wording is not rewritten. Save, damage, success/failure text, and hint mechanics are unchanged.
+
+### Automatic resolution
 
 **Automatic Trap Damage and Private DCs** is enabled by default in module settings. Existing generated trap actions use it after updating and reloading; traps do not need to be redrawn or their old macros re-imported.
 
@@ -38,4 +70,4 @@ https://raw.githubusercontent.com/ryanw341/trap-automator/main/module.json
 
 ## Development
 
-Run `npm test` with Node 22 or newer. Tests cover tile geometry, movement crossings, existing-trap compatibility, and the hint creation workflow. GitHub Actions runs the same suite on pushes and pull requests.
+Run `npm test` with Node 22 or newer. Tests cover tile geometry, movement crossings, existing traps, hint creation, preset wording, save and damage resolution, animation sequencing, trigger limits, and options editing. GitHub Actions runs the same suite on pushes and pull requests.

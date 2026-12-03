@@ -166,7 +166,7 @@ test('prototype flags and appearance survive hint creation without mutating sour
   const before = structuredClone(actors.get('Hint +2').prototype);
   await automator.spawnHintsAroundTile(tile, HINTS);
   const created = writes[0].data[0];
-  assert.deepEqual(created.flags, before.flags);
+  assert.deepEqual(created.flags, { ...before.flags, 'trap-automator': { parentTileUuid: 'Scene.trap-scene.Tile.trap-tile' } });
   assert.deepEqual(created.texture, before.texture);
   assert.equal(created.actorId, 'actor+2');
   assert.equal(created.actorLink, true);

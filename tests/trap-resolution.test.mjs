@@ -4,6 +4,7 @@ import {
   RESOLVER_COMMAND, parseTrapArguments, resolutionData, announceTrapDC,
   resolveTrapMacro, installTrapResolution
 } from '../scripts/trap-resolution.mjs';
+import { installTrapLifecycle } from '../scripts/trap-lifecycle.mjs';
 
 const MODULE_ID = 'trap-automator';
 const trap = overrides => ({
@@ -76,6 +77,100 @@ function context(data = trap()) {
     [MODULE_ID]: { trapData: data }, 'monks-active-tiles': { active: true, actions: [action] }
   } };
   return { tile, action, tokens: [fixture.token], userId: 'player', _id: 'execution' };
+}
+
+let integrationSerial = 0;
+const flushAsync = () => new Promise(resolve => setImmediate(resolve));
+
+function deferred() {
+  let resolve, reject;
+  const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+}
+
+/** Real lifecycle and animation modules, with only Foundry documents/transport/media mocked. */
+function configuredContext({ animation = false, maxTriggers = 1, userId = 'player' } = {}) {
+  const execution = context();
+  const id = `integration-${++integrationSerial}`;
+  const packets = [], handlers = [], deletions = [], updates = [], videos = [];
+  const scene = { id: 'scene', tokenVision: true, tiles: new Map(), tokens: new Map(),
+    async deleteEmbeddedDocuments(type, ids) {
+      assert.equal(type, 'Token');
+      deletions.push({ type, ids });
+      for (const tokenId of ids) this.tokens.delete(tokenId);
+    }
+  };
+  const tile = execution.tile;
+  Object.assign(tile, { id, uuid: `Scene.scene.Tile.${id}`, parent: scene,
+    x: 100, y: 100, width: 200, height: 100, rotation: 0,
+    async update(changes) {
+      updates.push(changes);
+      for (const [path, value] of Object.entries(changes)) {
+        const keys = path.split('.');
+        let target = this;
+        for (const key of keys.slice(0, -1)) target = target[key] ??= {};
+        target[keys.at(-1)] = value;
+      }
+    },
+    async delete() {
+      deletions.push({ type: 'Tile', ids: [id] });
+      scene.tiles.delete(id);
+    }
+  });
+  tile.flags[MODULE_ID].options = {
+    animation: { src: animation ? 'modules/effects/blast.webm' : '', duration: 30 }, maxTriggers
+  };
+  tile.flags[MODULE_ID].triggerCount = 0;
+  scene.tiles.set(id, tile);
+  scene.tokens.set('owned-hint', { id: 'owned-hint', flags: { [MODULE_ID]: { parentTileUuid: tile.uuid } } });
+  scene.tokens.set('other-hint', { id: 'other-hint', flags: { [MODULE_ID]: { parentTileUuid: 'Scene.scene.Tile.other' } } });
+  scene.tokens.set('unlinked-hint', { id: 'unlinked-hint', name: 'Hint', flags: {} });
+  execution._id = id;
+  execution.userId = userId;
+  const users = [fixture.gm, fixture.otherGM, fixture.player];
+  users.get = userId => users.find(user => user.id === userId);
+  for (const user of users) user.viewedScene = scene.id;
+  game.users = users;
+  game.scenes = new Map([[scene.id, scene]]);
+  game.release = { generation: 14 };
+  game.socket = {
+    on(channel, callback) { assert.equal(channel, `module.${MODULE_ID}`); handlers.push(callback); },
+    off() {},
+    emit(channel, packet) { assert.equal(channel, `module.${MODULE_ID}`); packets.push(packet); }
+  };
+  globalThis.Hooks = { on() {} };
+  globalThis.foundry = { utils: { randomID: () => `resolution-${++integrationSerial}` } };
+  globalThis.canvas = { ready: true, scene, interface: {
+    addChild(sprite) { sprite.parent = this; }, removeChild(sprite) { sprite.parent = null; }
+  } };
+  globalThis.document = { createElement(type) {
+    assert.equal(type, 'video');
+    const video = { async play() {}, pause() {}, removeAttribute() {}, load() {} };
+    videos.push(video);
+    return video;
+  } };
+  globalThis.PIXI = {
+    VideoResource: class { async load() {} destroy() {} },
+    BaseTexture: class {},
+    Texture: class { destroy() {} },
+    Sprite: class {
+      anchor = { set() {} };
+      position = { set() {} };
+      destroy() { this.destroyed = true; }
+    }
+  };
+  installTrapLifecycle();
+  installTrapResolution();
+  return { execution, tile, scene, packets, updates, deletions, videos,
+    async receive(packet) { await Promise.all(handlers.map(callback => callback(packet))); await flushAsync(); }
+  };
+}
+
+function executeManagedMacro(routed) {
+  // MATT's player executor supplies parsed args and the token/actor, without awaiting its result.
+  const run = new Function(`return async function({actor,token,args}={}) { ${routed.macro.command} };`)();
+  return run({ actor: fixture.actor, token: fixture.token,
+    args: [JSON.stringify(parseTrapArguments(routed.context.action.data.args))] });
 }
 
 test('argument parsing accepts parsed arrays, raw JSON, and quoted JSON with literal quotes and backslashes', () => {
@@ -274,3 +369,106 @@ test('duplicate token references resolve once and UUID tokens resolve through fr
   assert.equal(result.trapResults.length,1);
   assert.equal(fixture.saves.length,1);
 });
+
+for (const destination of ['local GM save', 'remote player dispatch']) {
+  test(`configured animation finishes on every viewing client before ${destination}`, async () => {
+    const local = destination === 'local GM save';
+    const integration = configuredContext({ animation: true, maxTriggers: 0, userId: local ? 'gm' : 'player' });
+    const running = fixture.api.triggerActions.runmacro.fn(integration.execution);
+    await flushAsync();
+    const packet = integration.packets.find(packet => packet.type === 'playAnimation');
+    assert.ok(packet, 'the configured video must be broadcast');
+    assert.deepEqual(packet.recipients, ['gm', 'player']);
+    assert.equal(integration.videos.length, 1, 'the GM also plays the animation locally');
+    assert.equal(typeof integration.videos[0].onended, 'function');
+    assert.equal(fixture.saves.length, 0);
+    assert.equal(fixture.routed.length, 0);
+
+    integration.videos[0].onended();
+    await flushAsync();
+    assert.equal(fixture.saves.length, 0, 'the GM finishing must not bypass another client still playing');
+    assert.equal(fixture.routed.length, 0);
+    assert.equal(fixture.messages.length, 0);
+
+    await integration.receive({ type: 'animationComplete', id: packet.id,
+      requester: 'gm', userId: 'player', result: 'played' });
+    const result = await running;
+    assert.equal(fixture.saves.length, local ? 1 : 0);
+    assert.equal(fixture.routed.length, local ? 0 : 1);
+    assert.equal(fixture.delegated.length, 0);
+    assert.equal(integration.tile.flags[MODULE_ID].triggerCount, 1);
+    assert.equal(integration.deletions.length, 0);
+    if (local) assert.equal(result.trapResults[0].damageTotal, 8);
+    else assert.deepEqual(result, { pause: true });
+  });
+}
+
+test('remote exhausted traps wait for the player save and damage message before acknowledging cleanup', async () => {
+  const integration = configuredContext();
+  assert.deepEqual(await fixture.api.triggerActions.runmacro.fn(integration.execution), { pause: true });
+  const routed = fixture.routed[0];
+  const activation = parseTrapArguments(routed.context.action.data.args)._activation;
+  assert.equal(activation.tileUuid, integration.tile.uuid);
+  assert.equal(activation.gmId, 'gm');
+  assert.equal(activation.userId, 'player');
+  assert.equal(integration.tile.flags[MODULE_ID].triggerCount, 1);
+  assert.equal(integration.tile.flags['monks-active-tiles'].active, false);
+  assert.equal(integration.deletions.length, 0, 'dispatch itself must not remove the tile');
+
+  const save = deferred();
+  const message = deferred();
+  fixture.actor.rollSavingThrow = (...args) => { fixture.saves.push(args); return save.promise; };
+  const createMessage = ChatMessage.create;
+  ChatMessage.create = async (...args) => { await message.promise; return createMessage(...args); };
+  game.user = fixture.player;
+  const resolving = executeManagedMacro(routed);
+  await flushAsync();
+  assert.equal(fixture.saves.length, 1);
+  assert.equal(integration.packets.length, 0, 'an open player save has not completed the trap');
+  assert.equal(integration.deletions.length, 0);
+
+  save.resolve([{ total: 10, formula: '1d20+2', options: {} }]);
+  await flushAsync();
+  assert.equal(integration.packets.length, 0, 'the result must finish posting before acknowledging completion');
+  message.resolve();
+  const result = await resolving;
+  assert.equal(result.trapResults[0].damageTotal, 8);
+  assert.deepEqual(integration.packets, [{ action: 'trapComplete', activation, userId: 'player' }]);
+  assert.equal(integration.deletions.length, 0, 'the player never deletes GM documents locally');
+
+  game.user = fixture.gm;
+  await integration.receive(integration.packets[0]);
+  assert.deepEqual(integration.deletions, [
+    { type: 'Token', ids: ['owned-hint'] }, { type: 'Tile', ids: [integration.tile.id] }
+  ]);
+  assert.equal(integration.scene.tokens.has('other-hint'), true);
+  assert.equal(integration.scene.tokens.has('unlinked-hint'), true);
+  assert.equal(fixture.delegated.length, 0);
+});
+
+for (const outcome of ['canceled save', 'failed save', 'failed result message']) {
+  test(`managed remote completion still releases an exhausted trap after a ${outcome}`, async t => {
+    const integration = configuredContext();
+    await fixture.api.triggerActions.runmacro.fn(integration.execution);
+    const routed = fixture.routed[0];
+    const failure = new Error(`Simulated ${outcome}`);
+    t.mock.method(console, 'error', () => {});
+    if (outcome === 'canceled save') fixture.actor.rollSavingThrow = async () => null;
+    if (outcome === 'failed save') fixture.actor.rollSavingThrow = async () => { throw failure; };
+    if (outcome === 'failed result message') ChatMessage.create = async () => { throw failure; };
+    game.user = fixture.player;
+    if (outcome === 'failed result message') await assert.rejects(executeManagedMacro(routed), error => error === failure);
+    else assert.deepEqual(await executeManagedMacro(routed), { trapResults: [] });
+
+    assert.equal(integration.packets.length, 1);
+    assert.equal(integration.packets[0].action, 'trapComplete');
+    assert.equal(integration.deletions.length, 0);
+    assert.equal(integration.tile.flags[MODULE_ID].triggerCount, 1, 'an entered trap use is not refunded');
+    game.user = fixture.gm;
+    await integration.receive(integration.packets[0]);
+    assert.deepEqual(integration.deletions, [
+      { type: 'Token', ids: ['owned-hint'] }, { type: 'Tile', ids: [integration.tile.id] }
+    ]);
+    assert.equal(fixture.delegated.length, 0, 'errors must not rerun the legacy trap macro');
+  });
+}

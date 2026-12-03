@@ -1,4 +1,7 @@
 import { resolveTrapRoll } from './trap-rolls.mjs';
+import { runTrapActivation, completeTrapActivation } from './trap-lifecycle.mjs';
+import { playTrapAnimation } from './trap-animation.mjs';
+import { prepareCustomMacroCompletion } from './trap-custom-macro.mjs';
 
 const MODULE_ID = 'trap-automator';
 const PATCH = Symbol.for(`${MODULE_ID}.automatic-rolls`);
@@ -96,19 +99,23 @@ export async function resolveTrapMacro({ args, actor, token, tokens = [] } = {})
   const targets = tokens.length ? tokens : token ? [token] : actor ? [{ actor }] : [];
   const results = [];
   const seen = new Set();
-  for (let target of targets) {
-    if (typeof target === 'string') target = await fromUuid(target);
-    const document = target?.document ?? target;
-    const targetActor = document?.actor ?? actor;
-    const key = document?.uuid ?? targetActor?.uuid ?? targetActor?.id;
-    if (!targetActor || seen.has(key)) continue;
-    seen.add(key);
-    if (!game.user.isGM && !targetActor.isOwner) continue;
-    const result = await resolveTrapRoll({ trap, actor: targetActor, token: document, prompt: true });
-    if (result) results.push({ tokenUuid: document?.uuid, ...result });
+  try {
+    for (let target of targets) {
+      if (typeof target === 'string') target = await fromUuid(target);
+      const document = target?.document ?? target;
+      const targetActor = document?.actor ?? actor;
+      const key = document?.uuid ?? targetActor?.uuid ?? targetActor?.id;
+      if (!targetActor || seen.has(key)) continue;
+      seen.add(key);
+      if (!game.user.isGM && !targetActor.isOwner) continue;
+      const result = await resolveTrapRoll({ trap, actor: targetActor, token: document, prompt: true });
+      if (result) results.push({ tokenUuid: document?.uuid, ...result });
+    }
+    if (!targets.length) ui.notifications.warn('Trap Automator: no triggering token was available.');
+    return { trapResults: results };
+  } finally {
+    completeTrapActivation(trap._activation);
   }
-  if (!targets.length) ui.notifications.warn('Trap Automator: no triggering token was available.');
-  return { trapResults: results };
 }
 
 /** Install after MATT initializes its action registry. No existing tile or macro is rewritten. */
@@ -119,31 +126,46 @@ export function installTrapResolution() {
   if (action.fn[PATCH]) return true;
   const original = action.fn;
   const wrapper = async function (context = {}, ...rest) {
-    const trap = automaticResolution() ? resolutionData(context) : null;
+    const trap = resolutionData(context);
     if (!trap) return original.call(this, context, ...rest);
     try {
-      const tokens = [];
-      for (const token of context.tokens ?? []) tokens.push(typeof token === 'string' ? await fromUuid(token) : token);
-      await announceTrapDC(trap, tokens.filter(Boolean));
-      const local = () => resolveTrapMacro({ args: [JSON.stringify(trap)], tokens });
-      const recipient = game.users.get(context.userId);
-      if (!game.user.isGM || context.userId === game.user.id || recipient?.active === false
-        || !recipient || context.action.data?.runasgm === 'gm') return await local();
-
-      // Use MATT's established GM/player routing so the save prompt still opens
-      // for the triggering player. Only this temporary action uses our macro.
-      // The saved action, selected custom macro, and argument data stay intact.
-      const macro = await resolverMacro();
-      if (!macro || typeof api._executeMacro !== 'function') throw new Error('Could not prepare the automatic trap roll macro.');
-      const routed = {
-        ...context,
-        tokens,
-        action: {
-          ...context.action,
-          data: { ...context.action.data, runasgm: 'player', args: JSON.stringify(JSON.stringify(trap)) }
+      return await runTrapActivation(context, async activation => {
+        const animation = context.tile.flags?.[MODULE_ID]?.options?.animation;
+        if (animation?.src) {
+          try { await playTrapAnimation(context.tile, animation); }
+          catch (error) {
+            console.error('Trap Automator: trap animation failed', error);
+            ui.notifications.warn('Trap Automator: animation could not play; continuing to the save.');
+          }
         }
-      };
-      return await api._executeMacro(macro, routed);
+        if (!automaticResolution()) {
+          await prepareCustomMacroCompletion(context, activation);
+          return original.call(this, context, ...rest);
+        }
+        const resolvedTrap = activation ? { ...trap, _activation: activation } : trap;
+        const tokens = [];
+        for (const token of context.tokens ?? []) tokens.push(typeof token === 'string' ? await fromUuid(token) : token);
+        await announceTrapDC(trap, tokens.filter(Boolean));
+        const local = () => resolveTrapMacro({ args: [JSON.stringify(resolvedTrap)], tokens });
+        const recipient = game.users.get(context.userId);
+        if (!game.user.isGM || context.userId === game.user.id || recipient?.active === false
+          || !recipient || context.action.data?.runasgm === 'gm') return await local();
+
+        // Use MATT's established GM/player routing so the save prompt still opens
+        // for the triggering player. Only this temporary action uses our macro.
+        // The saved action, selected custom macro, and argument data stay intact.
+        const macro = await resolverMacro();
+        if (!macro || typeof api._executeMacro !== 'function') throw new Error('Could not prepare the automatic trap roll macro.');
+        const routed = {
+          ...context,
+          tokens,
+          action: {
+            ...context.action,
+            data: { ...context.action.data, runasgm: 'player', args: JSON.stringify(JSON.stringify(resolvedTrap)) }
+          }
+        };
+        return await api._executeMacro(macro, routed);
+      });
     } catch (error) {
       console.error('Trap Automator: automatic trap resolution failed', error);
       ui.notifications.error(`Trap Automator: ${error.message ?? error}`);
